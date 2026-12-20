@@ -1,0 +1,201 @@
+/* ============================================================
+ * 轻账 —— 轻松熊主题设计规范
+ * 所有组件的色、形、阴影、动效均从这里取变量，保持视觉统一
+ * ============================================================ */
+
+:root {
+  /* —— 配色：暖米白 + 奶油棕 + 深咖啡 —— */
+  --bg-page:        #FBF5EC;   /* 页面背景：轻松熊米色 */
+  --bg-sidebar:     #E8C9A0;   /* 侧边栏：轻松熊身体奶油棕 */
+  --bg-card:        #FFFFFF;   /* 卡片白 */
+  --bg-hover:       #F6ECD9;   /* hover 浅棕 */
+  --bg-input:       #FAF2E4;   /* 输入框浅米 */
+  --bg-tag:         #F5E1C0;   /* 标签浅棕 */
+  --bg-badge-pink:  #FAD0D0;   /* 轻松熊粉色脸颊 */
+
+  --text-primary:   #4A3728;   /* 主文字：深咖啡 */
+  --text-secondary: #8B7560;   /* 次文字：暖灰棕 */
+  --text-muted:     #B5A28E;   /* 弱提示 */
+  --text-on-accent: #FFFFFF;   /* 深底白字 */
+
+  --accent:         #C9895C;   /* 主按钮：暖棕（小熊鼻子附近色） */
+  --accent-hover:   #A96E45;   /* 按下/hover：深一点的棕 */
+  --accent-soft:    #E8C9A0;   /* 次按钮/标签 */
+  --danger:         #E08A7B;   /* 软警示粉 */
+  --success:        #8BBF8B;   /* 低饱和绿 */
+
+  --border:         #E8DCC8;   /* 边框：浅米 */
+  --border-focus:   #C9895C;   /* 聚焦：主色 */
+
+  /* —— 形状 —— */
+  --radius-sm:  10px;
+  --radius-md:  14px;
+  --radius-lg:  18px;
+  --radius-xl:  24px;
+  --radius-full: 999px;
+
+  /* —— 阴影（软、低对比，像小熊绒毛） —— */
+  --shadow-card: 0 4px 16px rgba(107, 68, 35, 0.07);
+  --shadow-hover: 0 8px 28px rgba(107, 68, 35, 0.14);
+  --shadow-inset: inset 0 1px 3px rgba(107, 68, 35, 0.08);
+
+  /* —— 动效：只做淡入 + 微上浮，不做脉冲/旋转 —— */
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --dur-fast: 0.18s;
+  --dur-med:  0.28s;
+}
+
+/* —— 全局 reset —— */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body, #app {
+  height: 100%;
+  /* —— 可爱字体：站酷快乐体优先，小薇做次，兜底系统字体 —— */
+  font-family: "ZCOOL KuaiLe", "ZCOOL XiaoWei", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* —— 通用按钮 —— */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease),
+              box-shadow var(--dur-med) var(--ease),
+              background var(--dur-med) var(--ease);
+  user-select: none;
+}
+.btn:hover   { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.btn:active  { transform: translateY(0); }
+.btn-primary { background: var(--accent); color: var(--text-on-accent); }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-ghost   { background: var(--bg-input); color: var(--text-primary); }
+.btn-ghost:hover   { background: var(--bg-hover); }
+.btn-danger  { background: var(--danger); color: var(--text-on-accent); }
+.btn-sm      { padding: 6px 12px; font-size: 13px; border-radius: var(--radius-sm); }
+
+/* —— 卡片 —— */
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 22px 24px;
+}
+
+/* —— 输入框 —— */
+.input, .input-select {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--bg-input);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--text-primary);
+  transition: border-color var(--dur-fast) var(--ease),
+              box-shadow var(--dur-fast) var(--ease);
+  outline: none;
+}
+.input:focus, .input-select:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(201, 137, 92, 0.15);
+}
+.input::placeholder { color: var(--text-muted); }
+
+/* —— 标签 —— */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  background: var(--bg-tag);
+  color: var(--text-primary);
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* —— 空状态 —— */
+.empty-state {
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+.empty-state .empty-bear { font-size: 52px; margin-bottom: 12px; }
+.empty-state .empty-hint { font-size: 14px; line-height: 1.8; }
+
+/* —— 页面标题 —— */
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+}
+.page-sub {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+
+/* —— 列表项（表格/记录列表通用） —— */
+.list-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  transition: background var(--dur-fast) var(--ease);
+}
+.list-item:hover { background: var(--bg-hover); }
+
+/* —— 滚动条小熊化 —— */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--accent-soft);
+  border-radius: var(--radius-full);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* —— 弹窗/遮罩（开发到第 2 轮再完善，这里留骨架） —— */
+.modal-mask {
+  position: fixed; inset: 0;
+  background: rgba(74, 55, 40, 0.35);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 50;
+  animation: fadeIn var(--dur-med) var(--ease);
+}
+.modal-body {
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-hover);
+  padding: 28px;
+  min-width: 340px;
+  animation: slideUp var(--dur-med) var(--ease);
+}
+
+/* —— 仅两种低打扰动效 —— */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 禁止持续动画偏好：系统开了 reduced motion 就关掉 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,21 @@
+# 依赖
+node_modules/
+
+# 构建产物
+dist/
+dist-electron/
+release/
+*.log
+debug.log
+
+# 临时
+*.tmp
+.DS_Store
+Thumbs.db
+
+# VSCode / 系统
+.vscode/
+.idea/
+
+# Electron 应用数据（沙箱里的 lockfile 等）
+*.lock
