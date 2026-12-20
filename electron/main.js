@@ -53,6 +53,7 @@ if (!gotLock) {
       height: 720,
       minWidth: 880,
       minHeight: 580,
+      center: true,
       title: '轻松账',
       backgroundColor: '#FBF5EC',
       icon: icon || undefined,
@@ -70,6 +71,13 @@ if (!gotLock) {
     })
     mainWindow.webContents.on('did-finish-load', () => {
       console.log('[Electron] ✅ did-finish-load — 页面加载完成')
+      // 确保窗口真的显示出来并置顶（防止 center:true 无效 / 屏幕外 / 被遮挡）
+      mainWindow.show()
+      mainWindow.focus()
+      mainWindow.moveTop()
+      const [x, y] = mainWindow.getPosition()
+      const [w, h] = mainWindow.getSize()
+      console.log(`[Electron] 📐 窗口位置 x=${x} y=${y} 尺寸 ${w}×${h}`)
     })
     mainWindow.webContents.on('console-message', (_ev, level, message, line, sourceId) => {
       const tag = ['VERBOSE', 'INFO', 'WARN', 'ERROR'][level] || '?'
