@@ -65,6 +65,7 @@ async function doRegister() {
     if (user.error) { error.value = user.error; return }
     localStorage.setItem('ll_user_id', String(user.id))
     localStorage.setItem('ll_user', JSON.stringify(user))
+    localStorage.setItem('ll_show_tutorial', '1') // 注册成功 → 首次进入弹新手引导
     router.replace('/')
   } catch (e) {
     error.value = '注册出错了：' + e.message

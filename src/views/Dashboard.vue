@@ -131,16 +131,21 @@
         </div>
       </div>
     </div>
+
+    <!-- 新手引导弹窗（新用户注册后首次进入触发） -->
+    <Tutorial :show="showTutorial" @close="showTutorial = false" />
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import EmptyState from '../components/EmptyState.vue'
+import Tutorial from '../components/Tutorial.vue'
 import iconBear from '../assets/bear-magnifier.jpg'
 import livingIcon from '../assets/living-icon.jpg'
 
 const api = window.lightledgerAPI
+const showTutorial = ref(false)
 const now = new Date()
 const currentMonth = ref(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`)
 
@@ -227,7 +232,13 @@ async function saveLiving() {
 // 监听全局事件：其他页面记账/删记录后通知刷新
 window.addEventListener('lightledger:refresh', load)
 
-onMounted(load)
+onMounted(() => {
+  load()
+  // 新用户注册后首次进入 → 弹新手引导
+  if (localStorage.getItem('ll_show_tutorial') === '1') {
+    showTutorial.value = true
+  }
+})
 </script>
 
 <style scoped>

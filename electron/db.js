@@ -389,8 +389,8 @@ export const authDao = {
       [username, hashPassword(password), nickname]
     )
     const id = getDb().exec('SELECT last_insert_rowid() AS id')[0].values[0][0]
-    seedIfEmpty(id) // 新用户 seed 默认分类
-    seedDemoData(id) // 种子示例数据（迭代 2 新增）
+    seedIfEmpty(id) // 新用户 seed 默认分类（空分类也没法记账）
+    // seedDemoData(id) // 已移除：新用户注册后保持空白
     save()
     return this.getById(id)
   },
