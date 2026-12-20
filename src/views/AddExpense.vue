@@ -43,6 +43,7 @@
           </button>
         </div>
         <div v-if="aiLoading" class="ai-hint">小熊正在帮你识别分类... 🐾</div>
+        <div v-else-if="aiHint" class="ai-hint warn">{{ aiHint }}</div>
       </div>
 
       <!-- 分类选择 -->
@@ -137,8 +138,10 @@ async function loadRecent() {
 
 // 描述变化 → AI 推荐分类
 let aiTimer = null
+const aiHint = ref('') // AI 状态提示（迭代 2 新增）
 async function onDescChange() {
   aiSuggestion.value = null
+  aiHint.value = ''
   if (aiTimer) clearTimeout(aiTimer)
   const desc = form.description.trim()
   if (!desc || !form.amount) return
@@ -160,9 +163,13 @@ async function onDescChange() {
             form.ai_classified = true
           }
         }
+      } else if (res?.reason) {
+        // 规则和 AI 都没认出时，给个轻提示（迭代 2 新增）
+        aiHint.value = '🤔 ' + res.reason
       }
     } catch (e) {
-      // AI 失败静默处理
+      // AI 断网等 —— 静默降级，规则层应该已经覆盖了
+      console.debug('[aiClassify] catch:', e.message)
     } finally {
       aiLoading.value = false
     }
@@ -262,6 +269,7 @@ onMounted(async () => {
 .ai-btn { white-space: nowrap; background: var(--bg-tag); color: var(--text-primary); }
 .ai-btn:hover { background: var(--accent-soft); }
 .ai-hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+.ai-hint.warn { color: var(--accent-hover); }
 
 /* 分类 */
 .category-grid {

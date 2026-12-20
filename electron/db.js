@@ -293,6 +293,69 @@ function seedIfEmpty(userId = 1) {
   save()
 }
 
+/** 给新用户种子一些示例数据（迭代 2 新增） —— 让首次打开不空 */
+function seedDemoData(userId = 1) {
+  // 只在完全没有支出记录时才 seed
+  const check = getDb().exec('SELECT COUNT(*) AS c FROM expense WHERE user_id = ?', [userId])
+  const count = check[0]?.values?.[0]?.[0] ?? 0
+  if (count > 0) return
+
+  // 取本月
+  const now = new Date()
+  const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+
+  // 先 seed 分类（确保有）
+  seedIfEmpty(userId)
+
+  // 查分类 id
+  const cats = toRows(getDb().exec('SELECT id, name FROM category WHERE user_id = ?', [userId]))
+  const findCat = (name) => cats.find(c => c.name === name)?.id
+
+  // 示例支出（5 条，分布在今天和前几天）
+  const today = new Date()
+  const demoExpenses = [
+    { desc: '食堂午餐', amount: 15.5, cat: '餐饮-食堂', dayOffset: 0 },
+    { desc: '蜜雪冰城奶茶', amount: 8.0, cat: '餐饮-饮品', dayOffset: 0 },
+    { desc: '地铁通勤', amount: 6.0, cat: '交通出行', dayOffset: -1 },
+    { desc: '京东买书', amount: 89.0, cat: '学习资料', dayOffset: -2 },
+    { desc: '美团外卖', amount: 32.8, cat: '餐饮-外卖', dayOffset: -3 }
+  ]
+
+  const expStmt = getDb().prepare(
+    'INSERT INTO expense (user_id, amount, description, category_id, created_at) VALUES (?, ?, ?, ?, ?)'
+  )
+  for (const d of demoExpenses) {
+    const catId = findCat(d.cat)
+    if (!catId) continue
+    const date = new Date(today)
+    date.setDate(date.getDate() + d.dayOffset)
+    const created_at = date.toISOString().slice(0, 19).replace('T', ' ')
+    expStmt.run([userId, d.amount, d.desc, catId, created_at])
+  }
+  expStmt.free()
+
+  // 示例收入（1 条）
+  const incCats = toRows(getDb().exec('SELECT id, name FROM income_category WHERE user_id = ?', [userId]))
+  const salaryCat = incCats.find(c => c.name === '工资')?.id
+  if (salaryCat) {
+    const incStmt = getDb().prepare(
+      'INSERT INTO income (user_id, amount, description, category_id, created_at) VALUES (?, ?, ?, ?, ?)'
+    )
+    incStmt.run([userId, 8000, '月薪', salaryCat, `${month}-01 10:00:00`])
+    incStmt.free()
+  }
+
+  // 示例生活费（2000 元/月）
+  const livingStmt = getDb().prepare(
+    'INSERT OR REPLACE INTO monthly_living (user_id, month, amount, updated_at) VALUES (?, ?, ?, ?)'
+  )
+  livingStmt.run([userId, month, 2000, new Date().toISOString().slice(0, 19).replace('T', ' ')])
+  livingStmt.free()
+
+  save()
+  console.log(`[db] ✅ seedDemoData: userId=${userId} 已种子示例数据`)
+}
+
 // ===== 密码哈希 =====
 function hashPassword(pwd) {
   return crypto.createHash('sha256').update(String(pwd)).digest('hex')
@@ -327,6 +390,7 @@ export const authDao = {
     )
     const id = getDb().exec('SELECT last_insert_rowid() AS id')[0].values[0][0]
     seedIfEmpty(id) // 新用户 seed 默认分类
+    seedDemoData(id) // 种子示例数据（迭代 2 新增）
     save()
     return this.getById(id)
   },
@@ -384,6 +448,7 @@ export const authDao = {
         [hashPassword('bearbear')]
       )
       seedIfEmpty(1)
+      seedDemoData(1) // 默认用户也种子示例数据
       save()
     }
   }
