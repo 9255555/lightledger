@@ -1,0 +1,17 @@
+feat: 迭代 3 - 课程交付物 (v1.0.0)
+
+产物:
+- package.json version 1.0.0
+- docs/轻松账-说明文档-v1.0.0.docx (17.1 KB, 10 章节)
+- scripts/gen-doc.mjs (docx-js 自动生成)
+- release/轻松账 Setup 1.0.0.exe (NSIS Windows 安装包)
+
+课程目标对照:
+- ✅ Electron 桌面应用
+- ✅ AI 不可替代 (洞察卡/预算建议/超支提醒)
+- ✅ Git 三轮迭代 (v0.3.0 / v0.4.0 / v1.0.0)
+- ✅ 安装包 (NSIS .exe)
+- ✅ 说明文档 (10 章节 Word 文档)
+- ✅ 演示视频 (需手动录屏)
+
+三轮迭代完成！
