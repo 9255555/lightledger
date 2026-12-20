@@ -9,13 +9,21 @@ import { classifyExpense, analyzeMonth, suggestBudget, generateTip, testConnecti
  * 渲染层通过 preload 暴露的 lightledgerAPI 调用这些方法。
  * 绝大多数业务 handler 第一个参数是 userId（从 localStorage 读，调用时传入）。
  */
-// 统一包裹：所有 IPC handler 的 Error 不能直接抛出（Error 不可序列化，
-// 会导致渲染进程报 "An object could not be cloned"），必须转成普通对象返回
+/** 把任何返回值都强制转成纯 JSON：
+ *  1. DAO 正常返回 → JSON 序列化 + 反序列化，彻底洗干净不可序列化的东西
+ *  2. 抛 Error → 转成 { error: message } 普通对象
+ *  3. null/undefined → 原样返回（合法 JSON）
+ */
 const safe = (fn) => (...args) => {
-  try { return fn(...args) }
-  catch (e) {
+  try {
+    const val = fn(...args)
+    if (val === undefined || val === null) return val
+    // 用 JSON 序列化清洗，丢掉任何不可序列化的内部属性
+    return JSON.parse(JSON.stringify(val))
+  } catch (e) {
     console.error('[IPC error]', e.message)
-    return { error: e.message }
+    // Error 对象不可 JSON 序列化，手动构造纯对象
+    return { error: String(e.message || e) }
   }
 }
 
