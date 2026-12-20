@@ -9,55 +9,61 @@ import { classifyExpense, analyzeMonth, suggestBudget, generateTip, testConnecti
  * 渲染层通过 preload 暴露的 lightledgerAPI 调用这些方法。
  * 绝大多数业务 handler 第一个参数是 userId（从 localStorage 读，调用时传入）。
  */
+// 统一包裹：所有 IPC handler 的 Error 不能直接抛出（Error 不可序列化，
+// 会导致渲染进程报 "An object could not be cloned"），必须转成普通对象返回
+const safe = (fn) => (...args) => {
+  try { return fn(...args) }
+  catch (e) {
+    console.error('[IPC error]', e.message)
+    return { error: e.message }
+  }
+}
+
 export function registerIpcHandlers() {
 
   // ===== 认证 =====
-  ipcMain.handle('authRegister', (_ev, payload) => {
-    try { return authDao.register(payload) } catch (e) { return { error: e.message } }
-  })
-  ipcMain.handle('authLogin', (_ev, payload) => authDao.login(payload))
-  ipcMain.handle('authGetById', (_ev, id) => authDao.getById(id))
-  ipcMain.handle('authUpdateProfile', (_ev, id, payload) => authDao.updateProfile(id, payload))
-  ipcMain.handle('authChangePassword', (_ev, id, payload) => {
-    try { return authDao.changePassword(id, payload) } catch (e) { return { error: e.message } }
-  })
+  ipcMain.handle('authRegister', safe((_ev, payload) => authDao.register(payload)))
+  ipcMain.handle('authLogin', safe((_ev, payload) => authDao.login(payload)))
+  ipcMain.handle('authGetById', safe((_ev, id) => authDao.getById(id)))
+  ipcMain.handle('authUpdateProfile', safe((_ev, id, payload) => authDao.updateProfile(id, payload)))
+  ipcMain.handle('authChangePassword', safe((_ev, id, payload) => authDao.changePassword(id, payload)))
 
   // ===== 消费记录 =====
-  ipcMain.handle('expenseCreate', (_ev, userId, payload) => expenseDao.create(userId, payload))
-  ipcMain.handle('expenseList', (_ev, userId, payload) => expenseDao.list(userId, payload || {}))
-  ipcMain.handle('expenseDelete', (_ev, userId, id) => expenseDao.delete(userId, id))
-  ipcMain.handle('expenseUpdate', (_ev, userId, id, payload) => expenseDao.update(userId, id, payload))
-  ipcMain.handle('expenseSummary', (_ev, userId, month) => expenseDao.summary(userId, month))
-  ipcMain.handle('expenseExportCsv', (_ev, userId, month) => expenseDao.exportCsv(userId, month))
-  ipcMain.handle('expenseDailyTotals', (_ev, userId, month) => expenseDao.dailyTotals(userId, month))
+  ipcMain.handle('expenseCreate', safe((_ev, userId, payload) => expenseDao.create(userId, payload)))
+  ipcMain.handle('expenseList', safe((_ev, userId, payload) => expenseDao.list(userId, payload || {})))
+  ipcMain.handle('expenseDelete', safe((_ev, userId, id) => expenseDao.delete(userId, id)))
+  ipcMain.handle('expenseUpdate', safe((_ev, userId, id, payload) => expenseDao.update(userId, id, payload)))
+  ipcMain.handle('expenseSummary', safe((_ev, userId, month) => expenseDao.summary(userId, month)))
+  ipcMain.handle('expenseExportCsv', safe((_ev, userId, month) => expenseDao.exportCsv(userId, month)))
+  ipcMain.handle('expenseDailyTotals', safe((_ev, userId, month) => expenseDao.dailyTotals(userId, month)))
 
   // ===== 分类 =====
-  ipcMain.handle('categoryList', (_ev, userId) => categoryDao.all(userId))
-  ipcMain.handle('categorySeed', (_ev, userId) => categoryDao.seed(userId))
+  ipcMain.handle('categoryList', safe((_ev, userId) => categoryDao.all(userId)))
+  ipcMain.handle('categorySeed', safe((_ev, userId) => categoryDao.seed(userId)))
 
   // ===== 预算 =====
-  ipcMain.handle('budgetGet', (_ev, userId, month) => budgetDao.get(userId, month))
-  ipcMain.handle('budgetUpsert', (_ev, userId, payload) => budgetDao.upsert(userId, payload))
-  ipcMain.handle('budgetExecution', (_ev, userId, month) => budgetDao.execution(userId, month))
+  ipcMain.handle('budgetGet', safe((_ev, userId, month) => budgetDao.get(userId, month)))
+  ipcMain.handle('budgetUpsert', safe((_ev, userId, payload) => budgetDao.upsert(userId, payload)))
+  ipcMain.handle('budgetExecution', safe((_ev, userId, month) => budgetDao.execution(userId, month)))
 
   // ===== 月度生活费 =====
-  ipcMain.handle('livingGet', (_ev, userId, month) => livingDao.get(userId, month))
-  ipcMain.handle('livingUpsert', (_ev, userId, payload) => livingDao.upsert(userId, payload))
-  ipcMain.handle('livingBalance', (_ev, userId, month) => livingDao.balance(userId, month))
+  ipcMain.handle('livingGet', safe((_ev, userId, month) => livingDao.get(userId, month)))
+  ipcMain.handle('livingUpsert', safe((_ev, userId, payload) => livingDao.upsert(userId, payload)))
+  ipcMain.handle('livingBalance', safe((_ev, userId, month) => livingDao.balance(userId, month)))
 
   // ===== 收入 =====
-  ipcMain.handle('incomeCategoryList', (_ev, userId) => incomeCategoryDao.all(userId))
-  ipcMain.handle('incomeCreate', (_ev, userId, payload) => incomeDao.create(userId, payload))
-  ipcMain.handle('incomeList', (_ev, userId, payload) => incomeDao.list(userId, payload || {}))
-  ipcMain.handle('incomeDelete', (_ev, userId, id) => incomeDao.delete(userId, id))
-  ipcMain.handle('incomeSummary', (_ev, userId, month) => incomeDao.summary(userId, month))
-  ipcMain.handle('incomeDailyTotals', (_ev, userId, month) => incomeDao.dailyTotals(userId, month))
+  ipcMain.handle('incomeCategoryList', safe((_ev, userId) => incomeCategoryDao.all(userId)))
+  ipcMain.handle('incomeCreate', safe((_ev, userId, payload) => incomeDao.create(userId, payload)))
+  ipcMain.handle('incomeList', safe((_ev, userId, payload) => incomeDao.list(userId, payload || {})))
+  ipcMain.handle('incomeDelete', safe((_ev, userId, id) => incomeDao.delete(userId, id)))
+  ipcMain.handle('incomeSummary', safe((_ev, userId, month) => incomeDao.summary(userId, month)))
+  ipcMain.handle('incomeDailyTotals', safe((_ev, userId, month) => incomeDao.dailyTotals(userId, month)))
 
   // ===== 总账 / 每日查询 =====
-  ipcMain.handle('ledgerTotalBalance', (_ev, userId) => ledgerDao.totalBalance(userId))
-  ipcMain.handle('ledgerMonthSummary', (_ev, userId, month) => ledgerDao.monthSummary(userId, month))
-  ipcMain.handle('ledgerDailyDetail', (_ev, userId, day) => ledgerDao.dailyDetail(userId, day))
-  ipcMain.handle('ledgerMonthDaily', (_ev, userId, month) => ledgerDao.monthDaily(userId, month))
+  ipcMain.handle('ledgerTotalBalance', safe((_ev, userId) => ledgerDao.totalBalance(userId)))
+  ipcMain.handle('ledgerMonthSummary', safe((_ev, userId, month) => ledgerDao.monthSummary(userId, month)))
+  ipcMain.handle('ledgerDailyDetail', safe((_ev, userId, day) => ledgerDao.dailyDetail(userId, day)))
+  ipcMain.handle('ledgerMonthDaily', safe((_ev, userId, month) => ledgerDao.monthDaily(userId, month)))
 
   // ===== AI 分类（核心能力） =====
   ipcMain.handle('aiClassify', async (_ev, userId, description, amount) => {
